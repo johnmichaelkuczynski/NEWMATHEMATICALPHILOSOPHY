@@ -1,24 +1,49 @@
 import { generateAIResponse } from "./ai-models";
-import { generateTTS } from "./tts-service";
+import { generateTTS, generateDualHostTTS } from "./tts-service";
 import type { AIModel } from "@shared/schema";
 
 export interface PodcastGenerationOptions {
   selectedText: string;
-  instructionType: "default" | "custom";
+  podcastMode: "normal-single" | "normal-dual" | "custom-single" | "custom-dual";
   customInstructions?: string;
   model: AIModel;
   generateAudio?: boolean;
-  voice?: string;
+  primaryVoice?: string;
+  secondaryVoice?: string;
 }
 
 export async function generatePodcastScript(options: PodcastGenerationOptions): Promise<{ script: string; audioUrl?: string }> {
-  const { selectedText, instructionType, customInstructions, model, generateAudio, voice } = options;
+  const { selectedText, podcastMode, customInstructions, model, generateAudio, primaryVoice, secondaryVoice } = options;
 
   let systemPrompt = "";
   let userPrompt = "";
 
-  if (instructionType === "default") {
-    systemPrompt = `You are an expert podcast creator who creates engaging, conversational audio content. Create a podcast script that flows naturally as spoken content.
+  const isDualHost = podcastMode === "normal-dual" || podcastMode === "custom-dual";
+  const isCustomMode = podcastMode === "custom-single" || podcastMode === "custom-dual";
+
+  if (!isCustomMode) {
+    // Normal mode - single or dual host
+    if (isDualHost) {
+      systemPrompt = `You are an expert podcast creator who creates engaging, conversational audio content between TWO HOSTS. Create a natural conversation between Host A and Host B discussing the text.
+
+IMPORTANT FORMATTING RULES:
+- Format as a conversation between two people: "Host A: [text]" and "Host B: [text]"
+- Make it sound like a natural dialogue, not scripted
+- Use natural speech patterns and interruptions
+- No markdown formatting, headers, or bullet points
+- Include natural conversational elements like "That's interesting...", "I agree...", "But what about..."
+- Make the hosts build on each other's points
+- Keep it engaging and dynamic with back-and-forth discussion
+
+The conversation should cover these four key areas naturally:
+1. SUMMARY AND ANALYSIS: Both hosts discuss and analyze the main ideas
+2. DISCUSSION OF STRENGTHS: What they find compelling or insightful
+3. DISCUSSION OF POTENTIAL CHALLENGES: What might be difficult or controversial
+4. REPRESENTATIVE QUOTATIONS: Quote key passages and discuss them together
+
+Create an engaging 4-6 minute conversation between the two hosts.`;
+    } else {
+      systemPrompt = `You are an expert podcast creator who creates engaging, conversational audio content. Create a podcast script that flows naturally as spoken content by a single host.
 
 IMPORTANT FORMATTING RULES:
 - Write in a conversational, spoken style as if for audio
@@ -29,17 +54,32 @@ IMPORTANT FORMATTING RULES:
 - Make it sound like a real person speaking, not reading from notes
 
 Your podcast should cover these four key areas in a natural, flowing conversation:
-
 1. SUMMARY AND ANALYSIS: Provide a clear overview of the main ideas and analyze their significance
 2. DISCUSSION OF STRENGTHS: Highlight what works well, what's compelling, or what's particularly insightful
 3. DISCUSSION OF POTENTIAL CHALLENGES: Address what readers might find difficult, controversial, or problematic
 4. REPRESENTATIVE QUOTATIONS: Weave in key quotes naturally within the discussion, not as a separate section
 
 Create an engaging 3-5 minute podcast script that covers all these elements in a natural, conversational flow.`;
+    }
 
-    userPrompt = `Create a podcast script analyzing this text: "${selectedText}"`;
+    userPrompt = `Create a ${isDualHost ? 'two-host conversation' : 'single-host podcast script'} analyzing this text: "${selectedText}"`;
   } else {
-    systemPrompt = `You are an expert podcast creator who creates engaging, conversational audio content. Create a podcast script based on the user's specific instructions.
+    // Custom mode - single or dual host
+    if (isDualHost) {
+      systemPrompt = `You are an expert podcast creator who creates engaging, conversational audio content between TWO HOSTS. Create a natural conversation between Host A and Host B based on the user's specific instructions.
+
+IMPORTANT FORMATTING RULES:
+- Format as a conversation between two people: "Host A: [text]" and "Host B: [text]"
+- Make it sound like a natural dialogue, not scripted
+- Use natural speech patterns and interruptions
+- No markdown formatting, headers, or bullet points
+- Include natural conversational elements like "That's interesting...", "I agree...", "But what about..."
+- Make the hosts build on each other's points
+- Keep it engaging and dynamic with back-and-forth discussion
+
+Follow the user's instructions while maintaining a natural two-person conversation format.`;
+    } else {
+      systemPrompt = `You are an expert podcast creator who creates engaging, conversational audio content. Create a podcast script based on the user's specific instructions.
 
 IMPORTANT FORMATTING RULES:
 - Write in a conversational, spoken style as if for audio
@@ -50,8 +90,9 @@ IMPORTANT FORMATTING RULES:
 - Make it sound like a real person speaking, not reading from notes
 
 Follow the user's instructions while maintaining a natural podcast format.`;
+    }
 
-    userPrompt = `Create a podcast script for this text: "${selectedText}"
+    userPrompt = `Create a ${isDualHost ? 'two-host conversation' : 'single-host podcast script'} for this text: "${selectedText}"
 
 User instructions: ${customInstructions}`;
   }
@@ -73,10 +114,20 @@ Generate a podcast script following the formatting rules above.`;
     let audioUrl: string | undefined;
     if (generateAudio) {
       try {
-        audioUrl = await generateTTS({
-          text: script,
-          voice: voice || "alloy"
-        });
+        if (isDualHost) {
+          // For dual host, we need to process the script and alternate voices
+          audioUrl = await generateDualHostTTS({
+            script,
+            primaryVoice: primaryVoice || "alloy",
+            secondaryVoice: secondaryVoice || "nova"
+          });
+        } else {
+          // Single host TTS
+          audioUrl = await generateTTS({
+            text: script,
+            voice: primaryVoice || "alloy"
+          });
+        }
       } catch (ttsError) {
         console.error("TTS generation failed:", ttsError);
         // Don't fail the entire request if TTS fails

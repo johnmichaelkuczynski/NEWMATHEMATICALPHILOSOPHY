@@ -26,13 +26,14 @@ export default function PodcastModal({
   selectedText,
   defaultModel 
 }: PodcastModalProps) {
-  const [instructionType, setInstructionType] = useState<"default" | "custom">("default");
+  const [podcastMode, setPodcastMode] = useState<"normal-single" | "normal-dual" | "custom-single" | "custom-dual">("normal-single");
   const [customInstructions, setCustomInstructions] = useState("");
   const [podcastScript, setPodcastScript] = useState("");
   const [audioUrl, setAudioUrl] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generateAudio, setGenerateAudio] = useState<boolean>(true);
-  const [selectedVoice, setSelectedVoice] = useState<string>("alloy");
+  const [primaryVoice, setPrimaryVoice] = useState<string>("alloy");
+  const [secondaryVoice, setSecondaryVoice] = useState<string>("nova");
   const [isPlaying, setIsPlaying] = useState(false);
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
   const { toast } = useToast();
@@ -40,11 +41,12 @@ export default function PodcastModal({
   const generatePodcastMutation = useMutation({
     mutationFn: async (data: { 
       selectedText: string; 
-      instructionType: "default" | "custom";
+      podcastMode: "normal-single" | "normal-dual" | "custom-single" | "custom-dual";
       customInstructions?: string;
       model: AIModel;
       generateAudio: boolean;
-      voice?: string;
+      primaryVoice?: string;
+      secondaryVoice?: string;
     }) => {
       const response = await fetch("/api/generate-podcast", {
         method: "POST",
@@ -112,10 +114,10 @@ export default function PodcastModal({
       return;
     }
 
-    if (instructionType === "custom" && !customInstructions.trim()) {
+    if ((podcastMode === "custom-single" || podcastMode === "custom-dual") && !customInstructions.trim()) {
       toast({
         title: "Custom Instructions Required",
-        description: "Please provide custom instructions or select the default option.",
+        description: "Please provide custom instructions or select a normal mode option.",
         variant: "destructive",
       });
       return;
@@ -127,11 +129,12 @@ export default function PodcastModal({
 
     generatePodcastMutation.mutate({
       selectedText,
-      instructionType,
-      customInstructions: instructionType === "custom" ? customInstructions : undefined,
+      podcastMode,
+      customInstructions: (podcastMode === "custom-single" || podcastMode === "custom-dual") ? customInstructions : undefined,
       model: defaultModel,
       generateAudio,
-      voice: generateAudio ? selectedVoice : undefined,
+      primaryVoice: generateAudio ? primaryVoice : undefined,
+      secondaryVoice: generateAudio && (podcastMode === "normal-dual" || podcastMode === "custom-dual") ? secondaryVoice : undefined,
     });
   };
 
@@ -179,7 +182,7 @@ export default function PodcastModal({
     setPodcastScript("");
     setAudioUrl("");
     setCustomInstructions("");
-    setInstructionType("default");
+    setPodcastMode("normal-single");
     setIsGenerating(false);
     onClose();
   };
@@ -213,26 +216,39 @@ export default function PodcastModal({
             </ScrollArea>
           </div>
 
-          {/* Instruction Type Selection */}
+          {/* Podcast Mode Selection */}
           <div>
-            <RadioGroup value={instructionType} onValueChange={(value) => setInstructionType(value as "default" | "custom")}>
+            <Label className="text-sm font-medium mb-3 block">Podcast Mode</Label>
+            <RadioGroup value={podcastMode} onValueChange={(value) => setPodcastMode(value as "normal-single" | "normal-dual" | "custom-single" | "custom-dual")}>
               <div className="flex items-center space-x-2">
-                <RadioGroupItem value="default" id="default" />
-                <Label htmlFor="default" className="text-sm">
-                  Default: Overview + Analysis + Key Insights + Notable Quotes
+                <RadioGroupItem value="normal-single" id="normal-single" />
+                <Label htmlFor="normal-single" className="text-sm">
+                  Normal Mode (One Host) - Overview + Analysis + Key Insights + Notable Quotes
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
-                <RadioGroupItem value="custom" id="custom" />
-                <Label htmlFor="custom" className="text-sm">
-                  Custom Instructions
+                <RadioGroupItem value="normal-dual" id="normal-dual" />
+                <Label htmlFor="normal-dual" className="text-sm">
+                  Normal Mode (Two Hosts) - Conversational discussion between two voices
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="custom-single" id="custom-single" />
+                <Label htmlFor="custom-single" className="text-sm">
+                  Custom (One Host) - Your instructions with single narrator
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="custom-dual" id="custom-dual" />
+                <Label htmlFor="custom-dual" className="text-sm">
+                  Custom (Two Hosts) - Your instructions with two-person conversation
                 </Label>
               </div>
             </RadioGroup>
           </div>
 
           {/* Custom Instructions */}
-          {instructionType === "custom" && (
+          {(podcastMode === "custom-single" || podcastMode === "custom-dual") && (
             <div>
               <Label htmlFor="custom-instructions" className="text-sm font-medium">
                 Custom Instructions
@@ -262,23 +278,46 @@ export default function PodcastModal({
             </div>
             
             {generateAudio && (
-              <div>
-                <Label htmlFor="voice-select" className="text-sm font-medium">
-                  Voice Selection
-                </Label>
-                <Select value={selectedVoice} onValueChange={setSelectedVoice}>
-                  <SelectTrigger className="w-full mt-1">
-                    <SelectValue placeholder="Select a voice" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="alloy">Alloy (Neutral)</SelectItem>
-                    <SelectItem value="echo">Echo (Male)</SelectItem>
-                    <SelectItem value="fable">Fable (British Male)</SelectItem>
-                    <SelectItem value="onyx">Onyx (Deep Male)</SelectItem>
-                    <SelectItem value="nova">Nova (Female)</SelectItem>
-                    <SelectItem value="shimmer">Shimmer (Female)</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="primary-voice-select" className="text-sm font-medium">
+                    {(podcastMode === "normal-dual" || podcastMode === "custom-dual") ? "Primary Host Voice" : "Voice Selection"}
+                  </Label>
+                  <Select value={primaryVoice} onValueChange={setPrimaryVoice}>
+                    <SelectTrigger className="w-full mt-1">
+                      <SelectValue placeholder="Select a voice" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="alloy">Alloy (Neutral)</SelectItem>
+                      <SelectItem value="echo">Echo (Male)</SelectItem>
+                      <SelectItem value="fable">Fable (British Male)</SelectItem>
+                      <SelectItem value="onyx">Onyx (Deep Male)</SelectItem>
+                      <SelectItem value="nova">Nova (Female)</SelectItem>
+                      <SelectItem value="shimmer">Shimmer (Female)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                {(podcastMode === "normal-dual" || podcastMode === "custom-dual") && (
+                  <div>
+                    <Label htmlFor="secondary-voice-select" className="text-sm font-medium">
+                      Secondary Host Voice
+                    </Label>
+                    <Select value={secondaryVoice} onValueChange={setSecondaryVoice}>
+                      <SelectTrigger className="w-full mt-1">
+                        <SelectValue placeholder="Select a second voice" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="alloy">Alloy (Neutral)</SelectItem>
+                        <SelectItem value="echo">Echo (Male)</SelectItem>
+                        <SelectItem value="fable">Fable (British Male)</SelectItem>
+                        <SelectItem value="onyx">Onyx (Deep Male)</SelectItem>
+                        <SelectItem value="nova">Nova (Female)</SelectItem>
+                        <SelectItem value="shimmer">Shimmer (Female)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
               </div>
             )}
           </div>

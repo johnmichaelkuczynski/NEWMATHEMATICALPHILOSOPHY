@@ -1456,16 +1456,17 @@ FEEDBACK: [explanation focusing on content accuracy]`;
 
       console.log("Request body:", req.body); // Debug log
       const validatedData = podcastRequestSchema.parse(req.body);
-      const { selectedText, instructionType, customInstructions, model, generateAudio, voice } = validatedData;
+      const { selectedText, podcastMode, customInstructions, model, generateAudio, primaryVoice, secondaryVoice } = validatedData;
 
       // Generate full podcast script for admin user
       const result = await generatePodcastScript({
         selectedText,
-        instructionType,
+        podcastMode,
         customInstructions,
         model,
         generateAudio,
-        voice
+        primaryVoice,
+        secondaryVoice
       });
 
       console.log("Podcast generation result:", result);

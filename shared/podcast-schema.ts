@@ -2,11 +2,12 @@ import { z } from "zod";
 
 export const podcastRequestSchema = z.object({
   selectedText: z.string().min(1, "Selected text is required"),
-  instructionType: z.enum(["default", "custom"]),
+  podcastMode: z.enum(["normal-single", "normal-dual", "custom-single", "custom-dual"]),
   customInstructions: z.string().optional(),
   model: z.enum(["deepseek", "openai", "anthropic", "perplexity"]),
   generateAudio: z.boolean(),
-  voice: z.string().optional(),
+  primaryVoice: z.string().optional(),
+  secondaryVoice: z.string().optional(),
 });
 
 export type PodcastRequest = z.infer<typeof podcastRequestSchema>;
