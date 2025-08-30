@@ -4,12 +4,26 @@ import { bookContent as paperContent } from "@shared/book-content";
 // Create a table of contents based on the empiricism content
 const createTableOfContents = () => {
   const tableOfContents: Array<{ id: string; title: string; level: number }> = [
-    // Use the actual section IDs and titles from the book content
-    ...paperContent.sections.map((section: any) => ({
-      id: section.id,
-      title: section.title,
-      level: 0
-    }))
+    // Extract actual chapter titles from the content
+    ...paperContent.sections.map((section: any) => {
+      // Extract the first line that starts with "Chapter" from the content
+      const lines = section.content.split('\n');
+      let chapterTitle = section.title; // fallback to section title
+      
+      for (const line of lines) {
+        const trimmedLine = line.trim();
+        if (trimmedLine.startsWith('Chapter ') && trimmedLine.includes(':')) {
+          chapterTitle = trimmedLine;
+          break;
+        }
+      }
+      
+      return {
+        id: section.id,
+        title: chapterTitle,
+        level: 0
+      };
+    })
   ];
   
   return tableOfContents;
