@@ -1,3 +1,13 @@
+export interface BookContent {
+  title: string;
+  author: string;
+  sections: Array<{
+    id: string;
+    title: string;
+    content: string;
+  }>;
+}
+
 export const bookContent: BookContent = {
   title: "Russell’s Mathematical Philosophy",
   author: "J.M. Kuczynski",

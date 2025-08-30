@@ -42,7 +42,7 @@ export default function NavigationSidebar() {
     // If not found by exact ID, try to find the section by searching for its content
     if (!element) {
       // Find the corresponding section in the book content
-      const section = paperContent.sections.find(s => s.id === id);
+      const section = paperContent.sections.find((s: { id: string; title: string; content: string }) => s.id === id);
       if (section) {
         console.log(`Searching for section: ${section.title}`);
         
