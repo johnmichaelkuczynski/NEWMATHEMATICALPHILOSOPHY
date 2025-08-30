@@ -215,6 +215,21 @@ export default function DocumentContent({
             return `<h2 id="${headingId}" class="text-xl font-semibold mb-4 mt-8 text-slate-900 dark:text-slate-100">${text}</h2>`;
           }
           
+          // Check if this is a chapter heading
+          if (paragraph.match(/^Chapter \d+:/)) {
+            let headingId = '';
+            const text = paragraph.trim();
+            
+            // Extract chapter number and create ID
+            const chapterMatch = text.match(/^Chapter (\d+):/);
+            if (chapterMatch) {
+              const chapterNum = chapterMatch[1];
+              headingId = `chapter-${chapterNum}`;
+            }
+            
+            return `<h2 id="${headingId}" class="text-xl font-semibold mb-4 mt-8 text-slate-900 dark:text-slate-100">${text}</h2>`;
+          }
+          
           // Check if this is a subheading (shorter titles)
           if (paragraph.match(/^[A-Z][^.]{5,50}$/) && !paragraph.includes('|') && !paragraph.includes('=')) {
             return `<h3 class="text-lg font-medium mb-3 mt-6 text-foreground">${paragraph.trim()}</h3>`;

@@ -3,25 +3,25 @@ import { bookContent as paperContent } from "@shared/book-content";
 
 // Create a table of contents based on the actual chapter structure
 const createTableOfContents = () => {
-  // Hardcoded table of contents based on the actual book structure
+  // Table of contents with proper chapter IDs that match the document renderer
   const tableOfContents: Array<{ id: string; title: string; level: number }> = [
-    { id: "section-1", title: "Chapter 1: The Incompleteness of Dedekind's Axiom-set", level: 0 },
-    { id: "section-2", title: "Chapter 2: The Nature of Natural Numbers", level: 0 },
-    { id: "section-3", title: "Chapter 3: The Definitions of \"0\" and \"+1\"", level: 0 },
-    { id: "section-3", title: "Chapter 4: Serial Order", level: 0 },
-    { id: "section-4", title: "Chapter 5: Finite and Infinite", level: 0 },
-    { id: "section-5", title: "Chapter 6: Mathematical Induction", level: 0 },
-    { id: "section-6", title: "Chapter 7: Rational and Real Numbers", level: 0 },
-    { id: "section-7", title: "Chapter 8: Infinite Cardinal Numbers", level: 0 },
-    { id: "section-8", title: "Chapter 9: Ordinal Numbers and Infinite Series", level: 0 },
-    { id: "section-9", title: "Chapter 10: Logic as the Essence of Philosophy", level: 0 },
-    { id: "section-10", title: "Chapter 11: Mathematics and Logic", level: 0 },
-    { id: "section-11", title: "Chapter 12: The Axiom of Choice and the Law of Excluded Middle", level: 0 },
-    { id: "section-12", title: "Chapter 13: The Axiom of Infinity and the Theory of Types", level: 0 },
-    { id: "section-13", title: "Chapter 14: Incompatibility and the Consequence-relation", level: 0 },
-    { id: "section-14", title: "Chapter 15: Propositional Functions", level: 0 },
-    { id: "section-15", title: "Chapter 16: Classes", level: 0 },
-    { id: "section-16", title: "Chapter 17: Descriptions", level: 0 }
+    { id: "chapter-1", title: "Chapter 1: The Incompleteness of Dedekind's Axiom-set", level: 0 },
+    { id: "chapter-2", title: "Chapter 2: The Nature of Natural Numbers", level: 0 },
+    { id: "chapter-3", title: "Chapter 3: The Definitions of \"0\" and \"+1\"", level: 0 },
+    { id: "chapter-4", title: "Chapter 4: Serial Order", level: 0 },
+    { id: "chapter-5", title: "Chapter 5: Finite and Infinite", level: 0 },
+    { id: "chapter-6", title: "Chapter 6: Mathematical Induction", level: 0 },
+    { id: "chapter-7", title: "Chapter 7: Rational and Real Numbers", level: 0 },
+    { id: "chapter-8", title: "Chapter 8: Infinite Cardinal Numbers", level: 0 },
+    { id: "chapter-9", title: "Chapter 9: Ordinal Numbers and Infinite Series", level: 0 },
+    { id: "chapter-10", title: "Chapter 10: Logic as the Essence of Philosophy", level: 0 },
+    { id: "chapter-11", title: "Chapter 11: Mathematics and Logic", level: 0 },
+    { id: "chapter-12", title: "Chapter 12: The Axiom of Choice and the Law of Excluded Middle", level: 0 },
+    { id: "chapter-13", title: "Chapter 13: The Axiom of Infinity and the Theory of Types", level: 0 },
+    { id: "chapter-14", title: "Chapter 14: Incompatibility and the Consequence-relation", level: 0 },
+    { id: "chapter-15", title: "Chapter 15: Propositional Functions", level: 0 },
+    { id: "chapter-16", title: "Chapter 16: Classes", level: 0 },
+    { id: "chapter-17", title: "Chapter 17: Descriptions", level: 0 }
   ];
   
   return tableOfContents;
